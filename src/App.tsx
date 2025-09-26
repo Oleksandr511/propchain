@@ -6,21 +6,17 @@ import { ListingsPage } from './pages/ListingsPage';
 import { PropertyDetailPage } from './pages/PropertyDetailPage';
 import { FavoritesPage } from './pages/FavoritesPage';
 import { DashboardPage } from './pages/DashboardPage';
+import { useWallet } from './hooks/useWallet';
+import { WalletModal } from './components/WalletModal/WalletModal';
 
 const AppContent: React.FC = () => {
-  const [walletConnected, setWalletConnected] = useState(false);
   const [favorites, setFavorites] = useState(['1', '4']);
+  const [isWalletModalOpen, setWalletModalOpen] = useState(false);
   const navigate = useNavigate();
-
-  const handleConnectWallet = () => {
-    // Mock wallet connection with animation
-    setTimeout(() => {
-      setWalletConnected(!walletConnected);
-    }, 1000);
-  };
+  const { account, error, connectMetaMask, disconnectWallet } = useWallet();
 
   const handleToggleFavorite = (propertyId: string) => {
-    setFavorites(prev => 
+    setFavorites(prev =>
       prev.includes(propertyId)
         ? prev.filter(id => id !== propertyId)
         : [...prev, propertyId]
@@ -31,56 +27,78 @@ const AppContent: React.FC = () => {
     navigate(`/property/${propertyId}`);
   };
 
+  const handleConnectWallet = () => {
+    if (!account) {
+      setWalletModalOpen(true);
+    } else {
+      disconnectWallet();
+    }
+  };
+
   return (
     <>
-      <Navbar 
+      <Navbar
         onConnectWallet={handleConnectWallet}
-        walletConnected={walletConnected}
+        walletAddress={account}
       />
-      
+      {error && <p style={{ color: 'red', textAlign: 'center' }}>{error}</p>}
+
       <Routes>
-        <Route 
-          path="/" 
+        <Route
+          path="/"
           element={
-            <HomePage 
+            <HomePage
               onToggleFavorite={handleToggleFavorite}
               onPropertyClick={handlePropertyClick}
             />
-          } 
+          }
         />
-        <Route 
-          path="/listings" 
+        <Route
+          path="/listings"
           element={
-            <ListingsPage 
+            <ListingsPage
               onToggleFavorite={handleToggleFavorite}
               onPropertyClick={handlePropertyClick}
             />
-          } 
+          }
         />
-        <Route 
-          path="/property/:id" 
-          element={<PropertyDetailPage onToggleFavorite={handleToggleFavorite} />} 
+        <Route
+          path="/property/:id"
+          element={<PropertyDetailPage onToggleFavorite={handleToggleFavorite} />}
         />
-        <Route 
-          path="/favorites" 
+        <Route
+          path="/favorites"
           element={
-            <FavoritesPage 
+            <FavoritesPage
               favorites={favorites}
               onToggleFavorite={handleToggleFavorite}
               onPropertyClick={handlePropertyClick}
             />
-          } 
+          }
         />
-        <Route 
-          path="/dashboard" 
+        <Route
+          path="/dashboard"
           element={
-            <DashboardPage 
-              walletConnected={walletConnected}
+            <DashboardPage
+              walletConnected={!!account}
               onConnectWallet={handleConnectWallet}
             />
-          } 
+          }
         />
       </Routes>
+
+      <WalletModal
+        isOpen={isWalletModalOpen}
+        onClose={() => setWalletModalOpen(false)}
+        account={account}
+        error={error}
+        connectMetaMask={() => {
+          connectMetaMask();
+          if (!error) {
+            setTimeout(() => setWalletModalOpen(false), 1500); // Закриваємо після підключення
+          }
+        }}
+      />
     </>
   );
 };

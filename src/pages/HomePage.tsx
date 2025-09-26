@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Search, TrendingUp, Shield, Zap, ArrowRight, Star } from 'lucide-react';
+import {  TrendingUp, Shield, Zap, ArrowRight } from 'lucide-react';
 import { PropertyCard } from '../components/PropertyCard/PropertyCard';
 import { mockProperties, mockMarketData } from '../data/mockData';
 

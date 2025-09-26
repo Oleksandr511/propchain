@@ -9,7 +9,6 @@ import {
   Bath, 
   Square, 
   Car, 
-  Calendar,
   Wallet,
   Shield,
   CheckCircle,

@@ -15,7 +15,7 @@ export const SearchFilters: React.FC<SearchFiltersProps> = ({
   showFilters,
   onToggleFilters
 }) => {
-  const handleFilterChange = (key: keyof PropertyFilters, value: any) => {
+  const handleFilterChange = (key: keyof PropertyFilters, value: PropertyFilters[keyof PropertyFilters]) => {
     onFiltersChange({
       ...filters,
       [key]: value === '' ? undefined : value
@@ -57,7 +57,7 @@ export const SearchFilters: React.FC<SearchFiltersProps> = ({
               </span>
             )}
           </button>
-          
+
           {hasActiveFilters && (
             <button
               onClick={clearFilters}
@@ -85,7 +85,7 @@ export const SearchFilters: React.FC<SearchFiltersProps> = ({
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
               />
             </div>
-            
+
             <div className="space-y-2">
               <label className="block text-sm font-medium text-gray-700">Max Price</label>
               <input
